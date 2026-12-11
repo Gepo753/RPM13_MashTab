@@ -5,23 +5,17 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:RPM13_MashTab"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800"
-WindowStartupLocation="CenterScreen"
+        Title="Тоже крутой только еще и масштабируемый интерфейс" Height="450" Width="800"
+WindowStartupLocation="CenterScreen" FontSize="13"
         KeyDown="Window_KeyDown">
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <!-- Меню -->
-            <RowDefinition Height="Auto"/>
-            <!-- Тулбар -->
+            <RowDefinition Height="17"/>
+            <RowDefinition Height="26"/>
             <RowDefinition Height="*"/>
-            <!-- Основная рабочая область -->
-            <RowDefinition Height="Auto"/>
-            <!-- Статусбар -->
+            <RowDefinition Height="20"/>
         </Grid.RowDefinitions>
-
-        <!-- 10. Меню (Переработано) -->
         <Menu Grid.Row="0">
             <MenuItem Header="Файл">
                 <MenuItem Header="Сохранить" Click="Save_Click" ToolTip="Сохранить матрицу в файл"/>
@@ -29,24 +23,21 @@ WindowStartupLocation="CenterScreen"
                 <Separator/>
                 <MenuItem Header="Выход" Click="Exit_Click"/>
             </MenuItem>
-            <!-- Справки больше нет, сразу О программе -->
             <MenuItem Header="О программе" Click="Infa_Click"/>
         </Menu>
 
-        <!-- 16. Панель инструментов (Убраны кнопки файлов) -->
-        <ToolBar Grid.Row="1" Background="#F0F0F0">
-            <Button Content="Сгенерировать" Click="Generate_Click" ToolTip="Сгенерировать новую матрицу (макс. 1000x1000)"/>
-            <Button Content="Рассчитать" Click="Calculate_Click" ToolTip="Найти сумму и произведение K-го столбца"/>
+        <ToolBar Grid.Row="1" Background="LightPink">
+            <Button Content="Сгенерировать" Click="Generate_Click" ToolTip="Сгенерировать новую матрицу"/>
+            <Button Content="Рассчитать" Click="Calculate_Click" ToolTip="Найти сумму и произведение столбца"/>
         </ToolBar>
 
-        <!-- Основная область -->
         <Grid Grid.Row="2" Margin="10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="1.5*"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <GroupBox Grid.Column="0" Header="Исходные данные (Матрица)" Margin="0,0,10,0">
+            <GroupBox Grid.Column="0" Header="Начальные данные" Margin="0,0,10,0">
                 <GroupBox.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="Очистить матрицу" Click="ClearMatrix_Click"/>
@@ -54,8 +45,7 @@ WindowStartupLocation="CenterScreen"
                 </GroupBox.ContextMenu>
 
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                    <DataGrid x:Name="dgMatrica" AutoGenerateColumns="True" 
-                              CanUserAddRows="False" CurrentCellChanged="dgMatrica_CurrentCellChanged"/>
+                    <DataGrid x:Name="dgMatrica" AutoGenerateColumns="True"  CanUserAddRows="False" CurrentCellChanged="dgMatrica_CurrentCellChanged"/>
                 </ScrollViewer>
             </GroupBox>
 
@@ -68,16 +58,16 @@ WindowStartupLocation="CenterScreen"
                 <GroupBox Header="Параметры" Margin="0,0,0,10">
                     <StackPanel Margin="5">
                         <StackPanel Orientation="Horizontal" Margin="0,2">
-                            <Label Content="Строки (M):" Width="80"/>
-                            <TextBox x:Name="tbM" Width="50" Text="5" TextChanged="Input_TextChanged" ToolTip="Максимум 1000"/>
+                            <Label Content="Строки (M):" Width="85"/>
+                            <TextBox x:Name="tbM" Width="50"  TextChanged="Input_TextChanged" ToolTip="Максимум 1000"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,2">
-                            <Label Content="Столбцы (N):" Width="80"/>
-                            <TextBox x:Name="tbN" Width="50" Text="5" TextChanged="Input_TextChanged" ToolTip="Максимум 1000"/>
+                            <Label Content="Столбцы (N):" Width="85"/>
+                            <TextBox x:Name="tbN" Width="50"  TextChanged="Input_TextChanged" ToolTip="Максимум 1000"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,2">
-                            <Label Content="Столбец (K):" Width="80"/>
-                            <TextBox x:Name="tbK" Width="50" Text="2" TextChanged="Input_TextChanged" ToolTip="1 &lt; K &lt; N"/>
+                            <Label Content="Столбец (K):" Width="85"/>
+                            <TextBox x:Name="tbK" Width="50"  TextChanged="Input_TextChanged" ToolTip="1 &lt; K &lt; N"/>
                         </StackPanel>
                     </StackPanel>
                 </GroupBox>
@@ -91,22 +81,18 @@ WindowStartupLocation="CenterScreen"
 
                     <StackPanel Margin="5">
                         <TextBlock Text="Сумма элементов K-го столбца:" FontWeight="Bold"/>
-                        <TextBlock x:Name="tbSumma" FontSize="16" Foreground="DarkBlue" Margin="0,0,0,10"/>
+                        <TextBlock x:Name="tbSumma" Foreground="Green" Margin="0,0,0,10"/>
 
                         <TextBlock Text="Произведение элементов K-го столбца:" FontWeight="Bold"/>
-                        <TextBlock x:Name="tbProizvedenie" FontSize="16" Foreground="DarkBlue"/>
+                        <TextBlock x:Name="tbProizvedenie"  Foreground="green"/>
                     </StackPanel>
                 </GroupBox>
             </Grid>
         </Grid>
 
-        <StatusBar Grid.Row="3" Background="#E0E0E0">
+        <StatusBar Grid.Row="3" >
             <StatusBarItem>
                 <TextBlock x:Name="tbSize" Text="Размер таблицы: 0x0"/>
-            </StatusBarItem>
-            <Separator/>
-            <StatusBarItem>
-                <TextBlock x:Name="tbSelectedCell" Text="Выделенная ячейка: -"/>
             </StatusBarItem>
             <Separator/>
             <StatusBarItem>

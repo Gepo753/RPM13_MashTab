@@ -9,7 +9,7 @@ namespace RPM13_MashTab
 {
     public static class LibMas
     {
-        // Метод заполнения матрицы случайными числами
+
         public static int[,] ZapolnitMatricu(int m, int n)
         {
             int[,] matrica = new int[m, n];
@@ -18,13 +18,12 @@ namespace RPM13_MashTab
             {
                 for (int j = 0; j < n; j++)
                 {
-                    matrica[i, j] = rnd.Next(-10, 10); // Числа от -10 до 9
+                    matrica[i, j] = rnd.Next(-10, 10);
                 }
             }
             return matrica;
         }
 
-        // 12. Сохранение в файл
         public static void SaveToFile(int[,] matrica, string path)
         {
             int m = matrica.GetLength(0);
@@ -32,7 +31,7 @@ namespace RPM13_MashTab
 
             using (StreamWriter sw = new StreamWriter(path))
             {
-                sw.WriteLine($"{m} {n}"); // Первая строка: размеры
+                sw.WriteLine($"{m} {n}"); 
                 for (int i = 0; i < m; i++)
                 {
                     for (int j = 0; j < n; j++)
@@ -44,7 +43,6 @@ namespace RPM13_MashTab
             }
         }
 
-        // 12. Чтение из файла
         public static int[,] LoadFromFile(string path)
         {
             string[] lines = File.ReadAllLines(path);
