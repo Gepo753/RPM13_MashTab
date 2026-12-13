@@ -1,4 +1,4 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using System.Data;
 using System.Text;
 using System.Windows;
@@ -16,10 +16,15 @@ namespace RPM13_MashTab
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-
     public partial class MainWindow : Window
     {
         private int[,] matrica;
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            RunModularTest();
+        }
 
         private void RunModularTest()
         {
@@ -32,15 +37,9 @@ namespace RPM13_MashTab
             }
             else
             {
-                MessageBox.Show("Тест не пройден", "Ошибка ");
+                MessageBox.Show("Тест не пройден", "Ошибка");
             }
         }
-        public MainWindow()
-        {
-            InitializeComponent();
-            RunModularTest();
-        }
-
 
         private void Input_TextChanged(object sender, TextChangedEventArgs e)
         {
@@ -70,6 +69,7 @@ namespace RPM13_MashTab
 
             tbSize.Text = $"Размер таблицы: {m} на {n}";
         }
+
         private void CalculateColumn(int[,] matrix, int k, out long sum, out long prod)
         {
             int colIndex = k - 1;
@@ -84,7 +84,6 @@ namespace RPM13_MashTab
                 prod *= matrix[i, colIndex];
             }
         }
-
 
         private void Calculate_Click(object sender, RoutedEventArgs e)
         {
@@ -116,15 +115,37 @@ namespace RPM13_MashTab
 
         private void dgMatrica_CurrentCellChanged(object sender, EventArgs e)
         {
-            if (dgMatrica.CurrentCell != null && dgMatrica.SelectedCells.Count > 0)
+            if (dgMatrica.CurrentCell != null && dgMatrica.CurrentItem != null)
             {
                 int colIndex = dgMatrica.CurrentCell.Column.DisplayIndex;
+                int rowIndex = dgMatrica.Items.IndexOf(dgMatrica.CurrentItem);
 
-                int rowIndex = dgMatrica.Items.IndexOf(dgMatrica.CurrentCell.Item);
+            }
+        }
 
-                if (dgMatrica.CurrentCell.Item is DataRowView rowView)
+        private void dgMatrica_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
+        {
+            if (matrica == null) return;
+
+            int rowIndex = e.Row.GetIndex();
+            int columnIndex = e.Column.DisplayIndex;
+
+            if (rowIndex < 0 || rowIndex >= matrica.GetLength(0)) return;
+            if (columnIndex < 0 || columnIndex >= matrica.GetLength(1)) return;
+
+            var textBox = e.EditingElement as TextBox;
+            if (textBox != null)
+            {
+                if (int.TryParse(textBox.Text, out int novValue))
                 {
-                    string value = rowView[colIndex].ToString();
+                    matrica[rowIndex, columnIndex] = novValue;
+                    tbSumma.Text = "";
+                    tbProizvedenie.Text = "";
+                }
+                else
+                {
+                    MessageBox.Show("Введите целое число", "Ошибка");
+                    dgMatrica.ItemsSource = matrica.ToDataTable().DefaultView;
                 }
             }
         }
@@ -133,26 +154,46 @@ namespace RPM13_MashTab
         {
             if (matrica == null) { MessageBox.Show("Нет данных для сохранения!"); return; }
 
-            SaveFileDialog sfd = new SaveFileDialog { Filter = "Текстовые файлы|*.txt" };
-            if (sfd.ShowDialog() == true)
+            SaveFileDialog sohran = new SaveFileDialog();
+            sohran.DefaultExt = ".txt";
+            sohran.Filter = "Все файлы (*.*)|*.*|Текстовые файлы|*.txt";
+            sohran.FilterIndex = 2;
+            sohran.Title = "Сохранение матрицы";
+
+            if (sohran.ShowDialog() == true)
             {
-                LibMas.SaveToFile(matrica, sfd.FileName);
+                LibMas.SaveToFile(matrica, sohran.FileName);
                 MessageBox.Show("Матрица сохранена!");
             }
         }
 
         private void Load_Click(object sender, RoutedEventArgs e)
         {
-            OpenFileDialog ofd = new OpenFileDialog { Filter = "Текстовые файлы|*.txt" };
-            if (ofd.ShowDialog() == true)
+            OpenFileDialog otkrit = new OpenFileDialog();
+            otkrit.DefaultExt = ".txt";
+            otkrit.Filter = "Все файлы (*.*)|*.*|Текстовые файлы|*.txt";
+            otkrit.FilterIndex = 2;
+            otkrit.Title = "Открытие матрицы";
+
+            if (otkrit.ShowDialog() == true)
             {
-                matrica = LibMas.LoadFromFile(ofd.FileName);
+                try
+                {
+                    matrica = LibMas.LoadFromFile(otkrit.FileName);
+                    dgMatrica.ItemsSource = matrica.ToDataTable().DefaultView;
 
-                dgMatrica.ItemsSource = matrica.ToDataTable().DefaultView;
+                    tbM.Text = matrica.GetLength(0).ToString();
+                    tbN.Text = matrica.GetLength(1).ToString();
+                    tbSize.Text = $"Размер таблицы: {tbM.Text} на {tbN.Text}";
 
-                tbM.Text = matrica.GetLength(0).ToString();
-                tbN.Text = matrica.GetLength(1).ToString();
-                tbSize.Text = $"Размер таблицы: {tbM.Text}x{tbN.Text}";
+                    tbSumma.Text = "";
+                    tbProizvedenie.Text = "";
+                }
+                catch
+                {
+                    MessageBox.Show("В файле то ошибка оказывается", "Ошибка");
+                    return;
+                }
             }
         }
 
